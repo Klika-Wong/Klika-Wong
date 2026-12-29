@@ -20,7 +20,9 @@ test('skip zero, link one directly, link many to filtered list, repeat without c
   const lookup = fixture(4, 1, 0);
   const files = await generate(input, lookup);
   const md = files.get('README.md');
-  assert.equal(files.size, 5);
+  assert.equal(files.size, 7);
+  assert.match(files.get('CONTRIBUTIONS.md'), /orca-logo\.svg/);
+  assert.ok(!files.has('assets/contributors/kagent-logo.svg'));
   assert.match(md, /<a href="https:\/\/github\.com\/Klika-Wong\/Klika-Wong\/blob\/main\/CONTRIBUTIONS\.md"[^>]*><img [^>]*summary\.svg[^>]*><\/a>/);
   assert.equal(files.get('CONTRIBUTIONS.md').match(/\/pull\/\d+\)/g).length, 5);
   assert.doesNotMatch(md, /kagent/i);

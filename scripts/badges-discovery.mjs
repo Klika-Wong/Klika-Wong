@@ -1,3 +1,5 @@
+import { outcome } from './badges-impact.mjs';
+
 // Discover public upstream PRs only. Preselected badges are exempt from this threshold.
 export const minimumStars = 10_000;
 const author = 'Klika-Wong';
@@ -53,7 +55,7 @@ async function scan(request, groups, from, to, bounded = false) {
       if (pulls.has(pr.number)) throw new Error('Duplicate PR while paging');
       // Retain the fields needed for the contribution list, not full issue bodies.
       const { number, title, html_url } = pr;
-      pulls.set(number, { number, title, html_url, user: { login: pr.user.login },
+      pulls.set(number, { number, title, html_url, outcome: outcome(pr.body), user: { login: pr.user.login },
         pull_request: { merged_at: pr.pull_request.merged_at } });
     }
     if (page * 100 >= count) return count;

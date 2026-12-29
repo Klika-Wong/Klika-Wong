@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { emblem, loadLogo } from './badges-logo.mjs';
 import { discover } from './badges-discovery.mjs';
+import { impact, highlight } from './badges-impact.mjs';
 
 const author = 'Klika-Wong';
 const start = '<!-- contributors:start -->';
@@ -101,19 +102,25 @@ function contributionPage(links) {
   const lines = [
     '# Open source contributions',
     '',
-    `[← ${author}](https://github.com/${author}) · Merged pull requests for the projects on my profile`,
+    `[← ${author}](https://github.com/${author}) · 点击 PR 编号查看代码与评审，合并日期按 UTC 显示。`,
     '',
     '![Contribution totals](assets/contributors/summary.svg)',
   ];
-  for (const { repo, label, stars, count, items } of links) {
-    lines.push('', `## [${label}](https://github.com/${repo})`, '',
+  for (const { repo, label, stars, count, items, logoPath } of links) {
+    lines.push('', `## <img src="${logoPath}" width="38" height="38" alt="" valign="middle"> [${label}](https://github.com/${repo})`, '',
       `**${formatStars(stars)} stars** · **${count} merged ${count === 1 ? 'PR' : 'PRs'}**`, '',
-      '| Merged (UTC) | Pull request |', '| --- | --- |');
+      '| PR&nbsp;·&nbsp;合并日 | 解决的问题与效果 |', '| :--- | :--- |');
     const newest = [...items].sort((a, b) =>
       Date.parse(b.pull_request.merged_at) - Date.parse(a.pull_request.merged_at) || b.number - a.number);
     for (const pr of newest) {
       const day = new Date(pr.pull_request.merged_at).toISOString().slice(0, 10);
-      lines.push(`| ${day} | [#${pr.number} · ${titleText(pr.title)}](${pr.html_url}) |`);
+      const sentence = impact(repo, pr);
+      const focus = highlight(repo, pr);
+      const detail = focus ? titleText(sentence).replace(focus, () => `**${focus}**`) : titleText(sentence);
+      const original = titleText(pr.title);
+      const title = sentence.toLowerCase().replace(/[.。]$/, '') === pr.title.toLowerCase().replace(/[.。]$/, '')
+        ? '' : `<br><sub>${original}</sub>`;
+      lines.push(`| **[#${pr.number}](${pr.html_url})**<br><sub>${day}</sub> | ${detail}${title} |`);
     }
   }
   return lines.join('\n') + '\n';
@@ -169,12 +176,15 @@ export async function generate(readme, lookup, now = Date.now(), extra = [], log
     const href = count === 1 ? pr.html_url : `${base}/pulls?${new URLSearchParams({ q: filter })}`;
     const path = `assets/contributors/${file ?? repo.split('/')[1]}.svg`;
     const logo = await logoFor(repo, path, !fresh);
-    const svg = badge({ ...project, icon: await emblem(logo, project.accent, repo) }, count, unit, stars);
+    const icon = await emblem(logo, project.accent, repo);
+    const logoPath = path.replace(/\.svg$/, '-logo.svg');
+    files.set(logoPath, `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="4 4 48 48" role="img" aria-label="${label}">\n${icon}\n</svg>\n`);
+    const svg = badge({ ...project, icon }, count, unit, stars);
     const version = createHash('sha256').update(svg).digest('hex').slice(0, 10);
     const src = `https://raw.githubusercontent.com/${author}/${author}/main/${path}?merged=${count}&amp;v=${version}`;
     const title = count === 1 ? `${label} #${pr.number}` : `View my merged pull requests in ${label}`;
     const html = `  <a href="${href}"><img src="${src}" width="270" height="56" alt="${label} contributor · ${count} merged ${unit} · ${stars} stars" title="${title} · ${stars} stars"></a>`;
-    links.push({ repo, label, count, items, stars: stargazers_count, html });
+    links.push({ repo, label, count, items, logoPath, stars: stargazers_count, html });
     files.set(path, svg);
   }
   // Rank by the unrounded count, using the full repository name for stable ties.

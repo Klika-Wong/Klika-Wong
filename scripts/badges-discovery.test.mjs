@@ -37,7 +37,9 @@ test('only qualifying external public upstream projects; same names, distinct ba
   const items = Object.keys(projects).map(repo => pr(repo));
   items.push(pr('Klika-Wong/mine'), pr('two/agent', 2));
   const files = await render(input, items, projects);
-  assert.equal(files.size, 5);
+  assert.equal(files.size, 7);
+  assert.ok(files.has('assets/contributors/repo-101-logo.svg'));
+  assert.ok(files.get('CONTRIBUTIONS.md').includes('repo-102-logo.svg'));
   assert.match(files.get('assets/contributors/summary.svg'), /2 projects · 60k combined project stars · 3 merged PRs/);
   const md = files.get('README.md');
   assert.ok(md.includes('one/agent/pull/1"') && md.includes('two/agent/pulls?q='));
@@ -151,11 +153,13 @@ test('details follow star order, sort by merge time, and exclude ineligible repo
   assert.ok(!page.includes('b/low'));
   const newer = pr('z/two', 3);
   newer.pull_request.merged_at = '2026-02-10T12:34:00Z';
+  newer.body = '### Summary\nUsers can now save changes while offline. Follow-up details.';
   newer.title = 'fix | [link](oops) <img> & notes';
   items.push(newer, pr('new/agent', 99));
   info['new/agent'] = { id: 4, stargazers_count: 80000 };
   const next = await render(first.get('README.md'), items, info);
   const updated = next.get('CONTRIBUTIONS.md');
+  assert.ok(updated.includes('Users can now save changes while offline.') && !updated.includes('Follow-up details'));
   const urls = [...updated.matchAll(/https:\/\/github.com\/([^ )]+\/pull\/\d+)\)/g)].map(m => m[1]);
   assert.deepEqual(urls, ['new/agent/pull/99', 'z/two/pull/3', 'z/two/pull/5', 'a/one/pull/1']);
   assert.ok(updated.includes('2026-02-10') && updated.includes('fix &#124; &#91;link&#93;(oops) &#60;img&#62; &#38; notes'));
