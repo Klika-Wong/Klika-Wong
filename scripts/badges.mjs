@@ -109,7 +109,7 @@ function contributionPage(links) {
   for (const { repo, label, stars, count, items, logoPath } of links) {
     lines.push('', `## <img src="${logoPath}" width="38" height="38" alt="" valign="middle"> [${label}](https://github.com/${repo})`, '',
       `**${formatStars(stars)} stars** · **${count} merged ${count === 1 ? 'PR' : 'PRs'}**`, '',
-      '| PR&nbsp;·&nbsp;合并日 | 解决的问题与效果 |', '| :--- | :--- |');
+      '| PR&nbsp;·&nbsp;UTC | 解决的问题与效果 |', '| :--- | :--- |');
     const newest = [...items].sort((a, b) =>
       Date.parse(b.pull_request.merged_at) - Date.parse(a.pull_request.merged_at) || b.number - a.number);
     for (const pr of newest) {
