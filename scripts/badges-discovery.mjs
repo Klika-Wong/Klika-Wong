@@ -1,4 +1,4 @@
-// Discover public upstream PRs only. Hand-drawn badges are exempt from this threshold.
+// Discover public upstream PRs only. Preselected badges are exempt from this threshold.
 export const minimumStars = 10_000;
 const author = 'Klika-Wong';
 const day = 86400000;
@@ -58,17 +58,10 @@ async function scan(request, groups, from, to, bounded = false) {
 }
 
 function automaticBadge({ full_name: repo, id }) {
-  const [owner, name] = repo.split('/');
-  const letters = (owner[0] + name[0]).toUpperCase();
-  const palette = [
-    ['#243359', '#9fbaff'], ['#143d3d', '#77dfcb'], ['#422e4e', '#e8abfa'],
-    ['#443224', '#ffc98b'], ['#153b50', '#80daff'], ['#482e3c', '#ffaabe'],
-  ];
-  const [bg, accent] = palette[id % palette.length];
-  const icon = `    <circle cx="28" cy="28" r="25" fill="${bg}"/>
-    <path d="M10 21a19 19 0 0 1 25-11M46 35a19 19 0 0 1-25 11" fill="none" stroke="${accent}" stroke-width="2.4" stroke-linecap="round"/>
-    <text x="28" y="34" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="${accent}">${letters}</text>`;
-  return { repo, name, accent, icon, file: `repo-${id}` };
+  const name = repo.split('/')[1];
+  const palette = ['#9fbaff', '#77dfcb', '#e8abfa', '#ffc98b', '#80daff', '#ffaabe'];
+  const accent = palette[id % palette.length];
+  return { repo, name, accent, file: `repo-${id}` };
 }
 
 export async function discover(readme, pinned, request = github) {

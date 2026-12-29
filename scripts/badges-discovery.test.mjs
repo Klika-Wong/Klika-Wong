@@ -59,7 +59,7 @@ test('a past merge qualifies once its project crosses the threshold', async () =
   assert.ok(files.get('README.md').includes(repo + '/pull/1'));
 });
 
-test('paginate, aggregate and keep hand-drawn projects independent of stars', async () => {
+test('paginate, aggregate and keep pinned projects independent of stars', async () => {
   const repo = 'kagent-dev/kagent';
   const items = Array.from({ length: 101 }, (_, i) => pr(repo, i + 1));
   const { lookup, extra } = await discover(input, [{ repo }], requestFor(items, {}));

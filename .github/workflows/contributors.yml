@@ -9,6 +9,7 @@ on:
     paths:
       - '.github/workflows/contributors.yml'
       - 'scripts/badges*.mjs'
+      - 'scripts/package*.json'
 
 permissions:
   contents: write
@@ -24,6 +25,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
+      - name: Install pinned image renderer
+        run: npm ci --prefix scripts --ignore-scripts --no-audit --no-fund
       - name: Test discovery and badge rendering
         run: node --test scripts/badges*.test.mjs
       - name: Discover public contributions and generate badges
