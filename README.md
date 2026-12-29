@@ -17,9 +17,9 @@ One verifiable handoff ledger underneath, one Windows desktop workbench on top �
 
 <!-- contributors:start -->
 <p>
-  <a href="https://github.com/CherryHQ/cherry-studio/pulls?q=is%3Apr+is%3Amerged+author%3AKlika-Wong"><img src="https://raw.githubusercontent.com/Klika-Wong/Klika-Wong/main/assets/contributors/cherry-studio.svg" width="252" height="56" alt="Cherry Studio contributor · 4 merged PRs" title="View my merged pull requests in Cherry Studio"></a>
+  <a href="https://github.com/CherryHQ/cherry-studio/pulls?q=is%3Apr+is%3Amerged+author%3AKlika-Wong"><img src="https://raw.githubusercontent.com/Klika-Wong/Klika-Wong/main/assets/contributors/cherry-studio.svg?merged=4" width="252" height="56" alt="Cherry Studio contributor · 4 merged PRs" title="View my merged pull requests in Cherry Studio"></a>
   &nbsp;
-  <a href="https://github.com/stablyai/orca/pull/78611"><img src="https://raw.githubusercontent.com/Klika-Wong/Klika-Wong/main/assets/contributors/orca.svg" width="252" height="56" alt="Orca contributor · 1 merged PR" title="Orca #78611 · Usage bar contrast in light and dark themes"></a>
+  <a href="https://github.com/stablyai/orca/pull/78611"><img src="https://raw.githubusercontent.com/Klika-Wong/Klika-Wong/main/assets/contributors/orca.svg?merged=1" width="252" height="56" alt="Orca contributor · 1 merged PR" title="Orca #78611"></a>
 </p>
 <!-- contributors:end -->
 
