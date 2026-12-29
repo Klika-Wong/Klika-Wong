@@ -74,7 +74,11 @@ async function search(repo) {
   return response.json();
 }
 
-export async function generate(readme, lookup = search) {
+// GitHub pauses scheduled runs after 60 days of repository inactivity.
+// Record successful checks on badge changes or every 35 days, leaving 25 days for retries.
+const auditInterval = 35 * 24 * 60 * 60 * 1000;
+
+export async function generate(readme, lookup = search, now = Date.now()) {
   const before = readme.split(start);
   const after = readme.split(end);
   if (before.length !== 2 || after.length !== 2 || !before[1].includes(end)) {
@@ -106,12 +110,19 @@ export async function generate(readme, lookup = search) {
     links.push(`  <a href="${href}"><img src="${src}" width="252" height="56" alt="${name} contributor · ${count} merged ${unit}" title="${title}"></a>`);
     files.set(path, badge(project, count, unit));
   }
-  const block = links.join('\n  &nbsp;\n');
-  files.set('README.md', `${before[0]}${start}\n<p>\n${block}\n</p>\n${end}${after[1]}`);
+  const block = `<p>\n${links.join('\n  &nbsp;\n')}\n</p>`;
+  const current = before[1].split(end)[0].trim();
+  const previous = current.match(/^<!-- contributors:verified ([\dT:.Z-]+) -->\n/);
+  const last = Date.parse(previous?.[1]);
+  const unchanged = previous && current.slice(previous[0].length) === block;
+  const fresh = last <= now && now - last < auditInterval;
+  const verified = unchanged && fresh ? previous[1] : new Date(now).toISOString();
+  const stamp = `<!-- contributors:verified ${verified} -->`;
+  files.set('README.md', `${before[0]}${start}\n${stamp}\n${block}\n${end}${after[1]}`);
   return files;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const files = await generate(readFileSync('README.md', 'utf8'));
   for (const [path, content] of files) writeFileSync(path, content);
 }

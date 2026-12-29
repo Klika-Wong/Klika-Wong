@@ -28,6 +28,37 @@ test('skip zero, link one directly, link many to filtered list, repeat without c
   assert.deepEqual(await generate(md, lookup), files);
 });
 
+test('renew only the hidden audit stamp after 35 quiet days, then restart the interval', async () => {
+  const lookup = fixture(4, 1, 0);
+  const day = 86400000;
+  const t = Date.UTC(2026, 11, 29);
+  const first = await generate(input, lookup, t);
+  const old = first.get('README.md');
+  assert.ok(old.includes('<!-- contributors:verified 2026-12-29T00:00:00.000Z -->'));
+  assert.deepEqual(await generate(old, lookup, t + 35 * day - 1), first);
+  const next = await generate(old, lookup, t + 35 * day);
+  const md = next.get('README.md');
+  assert.equal(md, old.replace('2026-12-29', '2027-02-02'));
+  assert.deepEqual(next, new Map(first).set('README.md', md));
+  assert.deepEqual(await generate(md, lookup, t + 60 * day), next);
+  const later = await generate(md, lookup, t + 70 * day);
+  assert.ok(later.get('README.md').includes('2027-03-09'));
+});
+
+test('failed search cannot renew an audit and a real merge resets the clock', async () => {
+  const t = Date.UTC(2026, 0, 1);
+  const day = 86400000;
+  const old = (await generate(input, fixture(4, 1, 0), t)).get('README.md');
+  await assert.rejects(generate(old, repo => {
+    if (repo === 'kagent-dev/kagent') throw new Error('unavailable');
+    return fixture(4, 1, 0)(repo);
+  }, t + 35 * day), /unavailable/);
+  const updated = await generate(old, fixture(4, 1, 1), t + 20 * day);
+  const md = updated.get('README.md');
+  assert.ok(md.includes('2026-01-21') && md.includes('kagent.svg'));
+  assert.deepEqual(await generate(md, fixture(4, 1, 1), t + 36 * day), updated);
+});
+
 test('first Kagent merge and subsequent incremental updates', async () => {
   const old = (await generate(input, fixture(4, 1, 0))).get('README.md');
   const files = await generate(old, fixture(5, 2, 1));

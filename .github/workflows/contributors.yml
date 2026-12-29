@@ -30,7 +30,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/badges.mjs
-      - name: Publish changed badges only
+      - name: Publish badge changes or periodic verification
         run: |
           git add -- README.md assets/contributors/*.svg
           if git diff --cached --quiet; then
@@ -39,5 +39,9 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Refresh contributor badges"
+          if git diff --cached --quiet -- assets/contributors; then
+            git commit -m "Record successful contributor badge verification"
+          else
+            git commit -m "Refresh contributor badges"
+          fi
           git push origin HEAD:main
