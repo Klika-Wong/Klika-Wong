@@ -97,3 +97,39 @@ test('reject incomplete, duplicate, unmerged or unsafe search results', async ()
     result([pr('unsafe/<svg>')]), result([{ ...item, user: { login: 'someone' } }]),
   ]) await assert.rejects(discover(input, [], () => payload));
 });
+
+test('rank new and pinned projects together by exact stars, keeping each PR link attached', async () => {
+  const cherry = 'CherryHQ/cherry-studio';
+  const orca = 'stablyai/orca';
+  const kagent = 'kagent-dev/kagent';
+  const newcomer = 'extra/agent';
+  const projects = {
+    [cherry]: { id: 1, stargazers_count: 54915 },
+    [orca]: { id: 2, stargazers_count: 220617 },
+    [kagent]: { id: 3, stargazers_count: 4861 },
+    [newcomer]: { id: 4, stargazers_count: 220618 },
+  };
+  const pinned = [cherry, orca, kagent].map(repo => ({ repo }));
+  const items = [pr(cherry), pr(cherry, 2), pr(orca), pr(kagent)];
+  const update = async md => {
+    const { lookup, extra } = await discover(md, pinned, requestFor(items, projects));
+    return (await generate(md, lookup, Date.now(), extra)).get('README.md');
+  };
+  const order = md => [...md.matchAll(/<a href="https:\/\/github\.com\/([^/]+\/[^/]+)\//g)].map(m => m[1]);
+  const first = await update(input);
+  assert.deepEqual(order(first), [orca, cherry, kagent]);
+  items.push(pr(newcomer, 83));
+  const next = await update(first);
+  assert.deepEqual(order(next), [newcomer, orca, cherry, kagent]);
+  assert.match(next, /extra\/agent\/pull\/83"><img [^>]*repo-4\.svg/);
+  assert.match(next, /CherryHQ\/cherry-studio\/pulls\?[^>]*><img [^>]*cherry-studio\.svg/);
+  // Both display 220.6k, even after the order flips.
+  projects[orca].stargazers_count = 220619;
+  const flipped = await update(next);
+  assert.deepEqual(order(flipped), [orca, newcomer, cherry, kagent]);
+  projects[orca].stargazers_count = 220618;
+  const tied = await update(flipped);
+  assert.deepEqual(order(tied), [newcomer, orca, cherry, kagent]);
+  items.reverse();
+  assert.equal(await update(tied), tied);
+});

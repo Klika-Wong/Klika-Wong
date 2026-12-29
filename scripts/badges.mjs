@@ -98,10 +98,13 @@ export async function generate(readme, lookup, now = Date.now(), extra = [], log
     const version = createHash('sha256').update(svg).digest('hex').slice(0, 10);
     const src = `https://raw.githubusercontent.com/${author}/${author}/main/${path}?merged=${count}&amp;v=${version}`;
     const title = count === 1 ? `${label} #${pr.number}` : `View my merged pull requests in ${label}`;
-    links.push(`  <a href="${href}"><img src="${src}" width="270" height="56" alt="${label} contributor · ${count} merged ${unit} · ${stars} stars" title="${title} · ${stars} stars"></a>`);
+    const html = `  <a href="${href}"><img src="${src}" width="270" height="56" alt="${label} contributor · ${count} merged ${unit} · ${stars} stars" title="${title} · ${stars} stars"></a>`;
+    links.push({ repo, stars: stargazers_count, html });
     files.set(path, svg);
   }
-  const block = `<p>\n${links.join('\n  &nbsp;\n')}\n</p>`;
+  // Rank by the unrounded count, using the full repository name for stable ties.
+  links.sort((a, b) => b.stars - a.stars || a.repo.localeCompare(b.repo, 'en'));
+  const block = `<p>\n${links.map(link => link.html).join('\n  &nbsp;\n')}\n</p>`;
   // Never silently lose a published badge on a missing or stale search result.
   for (const [, id] of current.matchAll(/\/contributors\/(repo-\d+)\.svg\?merged=/g)) {
     if (!files.has(`assets/contributors/${id}.svg`)) throw new Error(`Missing published badge ${id}`);
