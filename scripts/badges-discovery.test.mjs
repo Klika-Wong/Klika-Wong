@@ -37,7 +37,8 @@ test('only qualifying external public upstream projects; same names, distinct ba
   const items = Object.keys(projects).map(repo => pr(repo));
   items.push(pr('Klika-Wong/mine'), pr('two/agent', 2));
   const files = await render(input, items, projects);
-  assert.equal(files.size, 3);
+  assert.equal(files.size, 4);
+  assert.match(files.get('assets/contributors/summary.svg'), /2 projects · 60k combined project stars · 3 merged PRs/);
   const md = files.get('README.md');
   assert.ok(md.includes('one/agent/pull/1"') && md.includes('two/agent/pulls?q='));
   assert.match(files.get('assets/contributors/repo-101.svg'), />1 PR</);
@@ -57,6 +58,7 @@ test('a past merge qualifies once its project crosses the threshold', async () =
   const projects = { [repo]: { id: 12, stargazers_count: 9000 } };
   const low = await render(input, items, projects);
   assert.equal(low.size, 1);
+  assert.ok(!low.get('README.md').includes('summary.svg'));
   projects[repo].stargazers_count = 10000;
   const files = await render(low.get('README.md'), items, projects);
   assert.match(files.get('assets/contributors/repo-12.svg'), /textLength="110"/);
@@ -121,6 +123,7 @@ test('rank new and pinned projects together by exact stars, keeping each PR link
   items.push(pr(newcomer, 83));
   const next = await update(first);
   assert.deepEqual(order(next), [newcomer, orca, cherry, kagent]);
+  assert.match(next, /4 projects · 501k combined project stars · 5 merged PRs/);
   assert.match(next, /extra\/agent\/pull\/83"><img [^>]*repo-4\.svg/);
   assert.match(next, /CherryHQ\/cherry-studio\/pulls\?[^>]*><img [^>]*cherry-studio\.svg/);
   // Both display 220.6k, even after the order flips.

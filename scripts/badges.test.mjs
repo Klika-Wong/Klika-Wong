@@ -20,7 +20,7 @@ test('skip zero, link one directly, link many to filtered list, repeat without c
   const lookup = fixture(4, 1, 0);
   const files = await generate(input, lookup);
   const md = files.get('README.md');
-  assert.equal(files.size, 3);
+  assert.equal(files.size, 4);
   assert.doesNotMatch(md, /kagent/i);
   assert.ok(md.includes('stablyai/orca/pull/42"'));
   assert.ok(md.includes('CherryHQ/cherry-studio/pulls?q=is%3Apr+is%3Amerged+author%3AKlika-Wong'));
@@ -123,4 +123,30 @@ test('star-only changes leave the next scheduled logo refresh intact', async () 
   const audit = (await generate(next, changed, time + 35 * day, [], record)).get('README.md');
   assert.match(audit, /verified 2026-02-05/);
   assert.deepEqual(refreshes, [false, true]);
+});
+
+test('totals count each repo once, aggregate before rounding and refresh independently', async () => {
+  const path = 'assets/contributors/summary.svg';
+  const inputLookup = fixture(4, 1, 0);
+  const stars = n => repo => ({ ...inputLookup(repo), stargazers_count: n });
+  const first = await generate(input, stars(10024), Date.now(), [{ repo: 'STABLYAI/ORCA' }]);
+  const md = first.get('README.md');
+  assert.equal(md.match(/summary\.svg/g).length, 1);
+  assert.ok(md.indexOf('summary.svg') < md.indexOf('cherry-studio.svg'));
+  assert.match(first.get(path), /2 projects · 20k combined project stars · 5 merged PRs/);
+  const next = await generate(md, stars(10026));
+  assert.match(next.get(path), /2 projects · 20.1k combined project stars · 5 merged PRs/);
+  assert.equal(first.get('assets/contributors/orca.svg'), next.get('assets/contributors/orca.svg'));
+  assert.notEqual(md.match(/summary\.svg[^"]+/)[0], next.get('README.md').match(/summary\.svg[^"]+/)[0]);
+  assert.deepEqual(await generate(next.get('README.md'), stars(10026)), next);
+});
+
+test('first merge adds a project, later merges only increase the PR total', async () => {
+  const path = 'assets/contributors/summary.svg';
+  const single = await generate(input, fixture(0, 1, 0));
+  assert.match(single.get(path), /1 project · 54.9k combined project stars · 1 merged PR/);
+  const two = await generate(single.get('README.md'), fixture(0, 1, 1));
+  assert.match(two.get(path), /2 projects · 109.8k combined project stars · 2 merged PRs/);
+  const more = await generate(two.get('README.md'), fixture(0, 2, 1));
+  assert.match(more.get(path), /2 projects · 109.8k combined project stars · 3 merged PRs/);
 });

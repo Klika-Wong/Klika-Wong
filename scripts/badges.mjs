@@ -50,6 +50,46 @@ ${icon}
 `;
 }
 
+// Each displayed repository contributes its stars once, regardless of PR count.
+function contributionSummary(links, files) {
+  if (!links.length) return '';
+  const stars = formatStars(links.reduce((sum, link) => sum + link.stars, 0));
+  const merges = links.reduce((sum, link) => sum + link.count, 0);
+  const alt = `Open source contributions · ${links.length} ${links.length === 1 ? 'project' : 'projects'} · ${stars} combined project stars · ${merges} merged ${merges === 1 ? 'PR' : 'PRs'}`;
+  const metrics = [
+    {
+      x: 24, value: links.length, title: 'OSS projects', color: '#63dfc4', bg: '#153c3d',
+      icon: '<path d="M5 18V5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1 0-4h12M10 3v8l2.5-2 2.5 2V3"/>',
+    },
+    {
+      x: 200, value: stars, title: 'Project stars', color: '#ffcf58', bg: '#403522',
+      icon: '<path d="m12 2 3.15 6.46 7.12 1.02-5.16 5 1.23 7.08L12 18.2l-6.34 3.36 1.23-7.08-5.16-5 7.12-1.02Z" fill="currentColor" stroke-width="1"/>',
+    },
+    {
+      x: 394, value: merges, title: 'Merged PRs', color: '#c3a7ff', bg: '#322949',
+      icon: '<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="15" r="2.5"/><path d="M6 7.5v9M6 7.5Q9 15 15.5 15"/>',
+    },
+  ];
+  const cells = metrics.map(({ x, value, title, color, bg, icon }) => `
+  <g transform="translate(${x} 0)">
+    <circle cx="21" cy="40" r="21" fill="${bg}"/>
+    <g transform="translate(9 28)" color="${color}" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${icon}</g>
+    <text x="54" y="39" font-size="26" font-weight="700" fill="#f8fafc">${value}</text>
+    <text x="54" y="59" font-size="13" font-weight="600" fill="#bdcbdc">${title}</text>
+  </g>`).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="552" height="80" viewBox="0 0 552 80" role="img" aria-labelledby="title" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+  <title id="title">${alt}</title>
+  <rect x=".5" y=".5" width="551" height="79" rx="8" fill="#141c28" stroke="#364255"/>
+  <path d="M176.5 18v44M370.5 18v44" stroke="#364255"/>${cells}
+</svg>
+`;
+  const path = 'assets/contributors/summary.svg';
+  files.set(path, svg);
+  const version = createHash('sha256').update(svg).digest('hex').slice(0, 10);
+  const src = `https://raw.githubusercontent.com/${author}/${author}/main/${path}?v=${version}`;
+  return `<p>\n  <img src="${src}" width="552" alt="${alt}" title="${alt}">\n</p>\n`;
+}
+
 const filter = `is:pr is:merged author:${author}`;
 
 // GitHub pauses scheduled runs after 60 days of repository inactivity.
@@ -71,7 +111,11 @@ export async function generate(readme, lookup, now = Date.now(), extra = [], log
   let mergesChanged = false;
   const links = [];
   const files = new Map();
+  const seen = new Set();
   for (const project of [...projects, ...extra]) {
+    const key = project.repo.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
     const { repo, name, file } = project;
     const label = file ? repo : name;
     const { total_count: count, incomplete_results, items, stargazers_count } = await lookup(repo);
@@ -99,12 +143,12 @@ export async function generate(readme, lookup, now = Date.now(), extra = [], log
     const src = `https://raw.githubusercontent.com/${author}/${author}/main/${path}?merged=${count}&amp;v=${version}`;
     const title = count === 1 ? `${label} #${pr.number}` : `View my merged pull requests in ${label}`;
     const html = `  <a href="${href}"><img src="${src}" width="270" height="56" alt="${label} contributor · ${count} merged ${unit} · ${stars} stars" title="${title} · ${stars} stars"></a>`;
-    links.push({ repo, stars: stargazers_count, html });
+    links.push({ repo, count, stars: stargazers_count, html });
     files.set(path, svg);
   }
   // Rank by the unrounded count, using the full repository name for stable ties.
   links.sort((a, b) => b.stars - a.stars || a.repo.localeCompare(b.repo, 'en'));
-  const block = `<p>\n${links.map(link => link.html).join('\n  &nbsp;\n')}\n</p>`;
+  const block = `${contributionSummary(links, files)}<p>\n${links.map(link => link.html).join('\n  &nbsp;\n')}\n</p>`;
   // Never silently lose a published badge on a missing or stale search result.
   for (const [, id] of current.matchAll(/\/contributors\/(repo-\d+)\.svg\?merged=/g)) {
     if (!files.has(`assets/contributors/${id}.svg`)) throw new Error(`Missing published badge ${id}`);
