@@ -15,11 +15,13 @@ One verifiable handoff ledger underneath, one Windows desktop workbench on top �
   <a href="https://github.com/Klika-Wong/handoff-ledger-mcp/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT License"></a>
 </p>
 
+<!-- contributors:start -->
 <p>
   <a href="https://github.com/CherryHQ/cherry-studio/pulls?q=is%3Apr+is%3Amerged+author%3AKlika-Wong"><img src="https://raw.githubusercontent.com/Klika-Wong/Klika-Wong/main/assets/contributors/cherry-studio.svg" width="252" height="56" alt="Cherry Studio contributor · 4 merged PRs" title="View my merged pull requests in Cherry Studio"></a>
   &nbsp;
   <a href="https://github.com/stablyai/orca/pull/78611"><img src="https://raw.githubusercontent.com/Klika-Wong/Klika-Wong/main/assets/contributors/orca.svg" width="252" height="56" alt="Orca contributor · 1 merged PR" title="Orca #78611 · Usage bar contrast in light and dark themes"></a>
 </p>
+<!-- contributors:end -->
 
 </div>
 

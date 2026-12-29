@@ -1,0 +1,43 @@
+name: Update contributor badges
+
+on:
+  schedule:
+    - cron: '23 */2 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/contributors.yml'
+      - 'scripts/badges*.mjs'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-contributor-badges
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'Klika-Wong/Klika-Wong' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Test badge rendering
+        run: node --test scripts/badges.test.mjs
+      - name: Read merged pull requests and generate badges
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/badges.mjs
+      - name: Publish changed badges only
+        run: |
+          git add -- README.md assets/contributors/*.svg
+          if git diff --cached --quiet; then
+            echo "Badges are up to date."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh contributor badges"
+          git push origin HEAD:main
