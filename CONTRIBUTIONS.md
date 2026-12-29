@@ -8,7 +8,7 @@
 
 **220.8k stars** · **1 merged PR**
 
-| PR&nbsp;·&nbsp;合并日 | 解决的问题与效果 |
+| PR&nbsp;·&nbsp;UTC | 解决的问题与效果 |
 | :--- | :--- |
 | **[#78611](https://github.com/stablyai/orca/pull/78611)**<br><sub>2026-12-24</sub> | **提高状态栏用量条的可读性**，深色主题对比度从 2.26∶1 提升至 5.17∶1，浅色主题从 1.72∶1 提升至 3.49∶1。<br><sub>fix(status-bar): improve usage bar contrast in light and dark themes</sub> |
 
@@ -16,7 +16,7 @@
 
 **54.9k stars** · **4 merged PRs**
 
-| PR&nbsp;·&nbsp;合并日 | 解决的问题与效果 |
+| PR&nbsp;·&nbsp;UTC | 解决的问题与效果 |
 | :--- | :--- |
 | **[#29803](https://github.com/CherryHQ/cherry-studio/pull/29803)**<br><sub>2026-12-27</sub> | 复用旧版 MCP 服务的协议识别结果，在 56 个模拟服务的重复预热测试中，子进程启动次数从 112 次减至 56 次，**耗时中位数缩短 48.1%**。<br><sub>perf(mcp): reuse recent legacy discovery for stdio servers</sub> |
 | **[#29788](https://github.com/CherryHQ/cherry-studio/pull/29788)**<br><sub>2026-12-26</sub> | 调度器有空位就预热下一个 MCP 服务，在并发上限同为 3 的模拟测试中，12 个任务的总耗时中位数**从 502 毫秒降至 281 毫秒**。<br><sub>perf(mcp-catalog): refill prewarm slots as servers finish</sub> |
