@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="252" height="56" viewBox="0 0 252 56" role="img" aria-labelledby="title">
+  <title id="title">Orca contributor · 1 PR merged</title>
+  <defs>
+    <clipPath id="emblem"><circle cx="28" cy="28" r="25"/></clipPath>
+  </defs>
+  <rect x=".5" y=".5" width="251" height="55" rx="8" fill="#141c28" stroke="#364255"/>
+  <g transform="translate(5.5 4.5) scale(.84)" clip-path="url(#emblem)">
+    <circle cx="28" cy="28" r="25" fill="#83d2ff"/>
+    <path d="M3 39Q14 20 31 21C34 18 35 10 32 6c8 2 11 11 10 17Q50 26 54 32c-4 3-11 7-18 9Q15 49 3 39Z" fill="#101c30"/>
+    <path d="M4 39C16 41 21 36 27 35c9-1.6 12-6 17-8-1.5 4-3.8 6.5-7 8.4 4.5 0 8.5-2.1 12.4-4.2L54 33C41 46 12.2 49.2 4 39Z" fill="#f3faff"/>
+    <path d="M19 31c2.3-5.5 9.2-7.6 14-4.7-4.6 4.7-10 6.3-14 4.7Z" fill="#f3faff"/>
+    <circle cx="14.4" cy="33.7" r="1.15" fill="white"/>
+    <path d="M27 37q11-3 14 10c-7 .5-12-3-14-10Z" fill="#101c30"/>
+    <path d="M0 39Q10 43 18 45T39 45T56 36V56H0Z" fill="#409edc"/>
+    <path d="M0 43Q15 48 25 49T56 43V56H0Z" fill="#2468ad"/>
+  </g>
+  <g font-family="Segoe UI, Arial, Helvetica, sans-serif">
+    <text x="57" y="25" fill="#f8fafc" font-size="16" font-weight="700">Orca</text>
+    <text x="57.5" y="42" fill="#83d2ff" font-size="10" font-weight="600" letter-spacing="1.25">CONTRIBUTOR</text>
+    <path d="M178.5 12V44" stroke="#3a4351"/>
+    <g transform="translate(190 20)" fill="none" stroke="#c3a7ff" stroke-width="1.6" stroke-linejoin="round">
+      <circle cx="3" cy="3" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="13" cy="10" r="2"/>
+      <path d="M3 5v6M3 5q2.7 5 8 5"/>
+    </g>
+    <text x="212" y="32.5" font-size="12" font-weight="600" fill="#e5eaf1">1 PR</text>
+  </g>
+</svg>

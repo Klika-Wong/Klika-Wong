@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="252" height="56" viewBox="0 0 252 56" role="img" aria-labelledby="title">
+  <title id="title">Cherry Studio contributor · 4 PRs merged</title>
+  <defs>
+    <clipPath id="emblem"><circle cx="28" cy="28" r="25"/></clipPath>
+  </defs>
+  <rect x=".5" y=".5" width="251" height="55" rx="8" fill="#141c28" stroke="#364255"/>
+  <g transform="translate(5.5 4.5) scale(.84)" clip-path="url(#emblem)">
+    <circle cx="28" cy="28" r="25" fill="#412030"/>
+    <path d="M21 29C20 21 26 16 29 9M36 27C31 23 29 16 29 9" fill="none" stroke="#a5e3b5" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M28.5 12C19 6 11 10 8 18c8 2 15 .5 20.5-6Z" fill="#6dd8a4"/>
+    <path d="M29 11.5q6-6 13-2.5-4 5-13 2.5Z" fill="#b6edbe"/>
+    <path d="M36 24c4.8-3.8 12 .3 12 7.7 0 6.8-6 12.4-12 12.4-6.2 0-11.6-5-11.6-11.9C24.4 25 30 21 36 24Z" fill="#ff627b"/>
+    <path d="M44.7 25.6C49 32 40.2 43.4 29 40c7.3 9.7 25-2.5 15.7-14.4Z" fill="#e62955"/>
+    <path d="M19.8 26.2c6.7-3.1 12.3 1.9 11.8 9.5-.6 7-6.4 12.2-13.4 11.7C11.1 47 6.9 40.7 7.6 34c.7-6.5 6.4-10.6 12.2-7.8Z" fill="#ff365e" stroke="#38192b" stroke-width="1.4"/>
+    <path d="M13 35q.2-3.8 4-4.5M38.5 27.7q3-.3 4.2 2.7" stroke="#ffe2e8" stroke-width="2.7" stroke-linecap="round" fill="none"/>
+  </g>
+  <g font-family="Segoe UI, Arial, Helvetica, sans-serif">
+    <text x="57" y="25" fill="#f8fafc" font-size="16" font-weight="700">Cherry Studio</text>
+    <text x="57.5" y="42" fill="#ff99ac" font-size="10" font-weight="600" letter-spacing="1.25">CONTRIBUTOR</text>
+    <path d="M178.5 12V44" stroke="#3a4351"/>
+    <g transform="translate(190 20)" fill="none" stroke="#c3a7ff" stroke-width="1.6" stroke-linejoin="round">
+      <circle cx="3" cy="3" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="13" cy="10" r="2"/>
+      <path d="M3 5v6M3 5q2.7 5 8 5"/>
+    </g>
+    <text x="212" y="32.5" font-size="12" font-weight="600" fill="#e5eaf1">4 PRs</text>
+  </g>
+</svg>
