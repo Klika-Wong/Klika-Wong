@@ -87,7 +87,36 @@ function contributionSummary(links, files) {
   files.set(path, svg);
   const version = createHash('sha256').update(svg).digest('hex').slice(0, 10);
   const src = `https://raw.githubusercontent.com/${author}/${author}/main/${path}?v=${version}`;
-  return `<p>\n  <img src="${src}" width="552" alt="${alt}" title="${alt}">\n</p>\n`;
+  const details = `https://github.com/${author}/${author}/blob/main/CONTRIBUTIONS.md`;
+  return `<p>\n  <a href="${details}" title="View all featured projects and merged pull requests"><img src="${src}" width="552" alt="${alt}"></a>\n</p>\n`;
+}
+
+// Treat upstream titles as text even if they contain Markdown or table delimiters.
+function titleText(text) {
+  return text.replace(/\s+/g, ' ').trim()
+    .replace(/[&<>|\\[\]`*_~!@]/g, ch => '&#' + ch.charCodeAt(0) + ';');
+}
+
+function contributionPage(links) {
+  const lines = [
+    '# Open source contributions',
+    '',
+    `[← ${author}](https://github.com/${author}) · Merged pull requests for the projects on my profile`,
+    '',
+    '![Contribution totals](assets/contributors/summary.svg)',
+  ];
+  for (const { repo, label, stars, count, items } of links) {
+    lines.push('', `## [${label}](https://github.com/${repo})`, '',
+      `**${formatStars(stars)} stars** · **${count} merged ${count === 1 ? 'PR' : 'PRs'}**`, '',
+      '| Merged (UTC) | Pull request |', '| --- | --- |');
+    const newest = [...items].sort((a, b) =>
+      Date.parse(b.pull_request.merged_at) - Date.parse(a.pull_request.merged_at) || b.number - a.number);
+    for (const pr of newest) {
+      const day = new Date(pr.pull_request.merged_at).toISOString().slice(0, 10);
+      lines.push(`| ${day} | [#${pr.number} · ${titleText(pr.title)}](${pr.html_url}) |`);
+    }
+  }
+  return lines.join('\n') + '\n';
 }
 
 const filter = `is:pr is:merged author:${author}`;
@@ -122,9 +151,11 @@ export async function generate(readme, lookup, now = Date.now(), extra = [], log
     const pr = items?.[0];
     const base = `https://github.com/${repo}`;
     if (incomplete_results !== false || !Number.isSafeInteger(count) || count < 0 ||
-        !Array.isArray(items) || items.length !== Math.min(count, 1) ||
-        (count && (!pr.pull_request?.merged_at || pr.user?.login !== author ||
-          !Number.isSafeInteger(pr.number) || pr.html_url !== `${base}/pull/${pr.number}`))) {
+        !Array.isArray(items) || items.length !== count ||
+        items.some(item => !Number.isFinite(Date.parse(item?.pull_request?.merged_at)) ||
+          item.user?.login !== author || typeof item.title !== 'string' || !item.title.trim() ||
+          !Number.isSafeInteger(item.number) || item.number < 1 || item.html_url !== `${base}/pull/${item.number}`) ||
+        new Set(items.map(item => item.number)).size !== count) {
       throw new Error(`Invalid or partial results for ${repo}`);
     }
     // Search indexing can temporarily undercount. Keep the last confirmed result.
@@ -143,7 +174,7 @@ export async function generate(readme, lookup, now = Date.now(), extra = [], log
     const src = `https://raw.githubusercontent.com/${author}/${author}/main/${path}?merged=${count}&amp;v=${version}`;
     const title = count === 1 ? `${label} #${pr.number}` : `View my merged pull requests in ${label}`;
     const html = `  <a href="${href}"><img src="${src}" width="270" height="56" alt="${label} contributor · ${count} merged ${unit} · ${stars} stars" title="${title} · ${stars} stars"></a>`;
-    links.push({ repo, count, stars: stargazers_count, html });
+    links.push({ repo, label, count, items, stars: stargazers_count, html });
     files.set(path, svg);
   }
   // Rank by the unrounded count, using the full repository name for stable ties.
@@ -153,6 +184,7 @@ export async function generate(readme, lookup, now = Date.now(), extra = [], log
   for (const [, id] of current.matchAll(/\/contributors\/(repo-\d+)\.svg\?merged=/g)) {
     if (!files.has(`assets/contributors/${id}.svg`)) throw new Error(`Missing published badge ${id}`);
   }
+  if (links.length) files.set('CONTRIBUTIONS.md', contributionPage(links));
   const verified = !mergesChanged && fresh ? previous[1] : new Date(now).toISOString();
   const stamp = `<!-- contributors:verified ${verified} -->`;
   files.set('README.md', `${before[0]}${start}\n${stamp}\n${block}\n${end}${after[1]}`);

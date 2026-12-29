@@ -8,10 +8,10 @@ function fixture(cherry, orca, kagent) {
     const n = { 'CherryHQ/cherry-studio': cherry, 'stablyai/orca': orca, 'kagent-dev/kagent': kagent }[repo];
     return {
       total_count: n, incomplete_results: false, stargazers_count: 54915,
-      items: n ? [{
-        number: 42, html_url: 'https://github.com/' + repo + '/pull/42',
+      items: Array.from({ length: n }, (_, i) => ({
+        number: 42 + i, title: 'Fix ' + i, html_url: 'https://github.com/' + repo + '/pull/' + (42 + i),
         user: { login: 'Klika-Wong' }, pull_request: { merged_at: '2026-01-01T00:00:00Z' },
-      }] : [],
+      })),
     };
   };
 }
@@ -20,7 +20,9 @@ test('skip zero, link one directly, link many to filtered list, repeat without c
   const lookup = fixture(4, 1, 0);
   const files = await generate(input, lookup);
   const md = files.get('README.md');
-  assert.equal(files.size, 4);
+  assert.equal(files.size, 5);
+  assert.match(md, /<a href="https:\/\/github\.com\/Klika-Wong\/Klika-Wong\/blob\/main\/CONTRIBUTIONS\.md"[^>]*><img [^>]*summary\.svg[^>]*><\/a>/);
+  assert.equal(files.get('CONTRIBUTIONS.md').match(/\/pull\/\d+\)/g).length, 5);
   assert.doesNotMatch(md, /kagent/i);
   assert.ok(md.includes('stablyai/orca/pull/42"'));
   assert.ok(md.includes('CherryHQ/cherry-studio/pulls?q=is%3Apr+is%3Amerged+author%3AKlika-Wong'));
@@ -149,4 +151,20 @@ test('first merge adds a project, later merges only increase the PR total', asyn
   assert.match(two.get(path), /2 projects · 109.8k combined project stars · 2 merged PRs/);
   const more = await generate(two.get('README.md'), fixture(0, 2, 1));
   assert.match(more.get(path), /2 projects · 109.8k combined project stars · 3 merged PRs/);
+});
+
+test('reject missing and invalid details beyond the first PR', async () => {
+  for (const change of [
+    items => items.pop(),
+    items => { items[1] = items[0]; },
+    items => { items[1].title = ''; },
+    items => { items[1].html_url = 'https://example.org'; },
+    items => { items[1].pull_request.merged_at = null; },
+  ]) {
+    await assert.rejects(generate(input, repo => {
+      const result = fixture(2, 0, 0)(repo);
+      if (result.items.length) change(result.items);
+      return result;
+    }), /Invalid/);
+  }
 });

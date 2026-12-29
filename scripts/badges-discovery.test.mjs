@@ -5,7 +5,7 @@ import { generate } from './badges.mjs';
 
 const input = '<!-- contributors:start -->\n<!-- contributors:end -->';
 function pr(repo, number = 1) {
-  return { number, html_url: 'https://github.com/' + repo + '/pull/' + number,
+  return { number, title: 'Change ' + number, html_url: 'https://github.com/' + repo + '/pull/' + number,
     user: { login: 'Klika-Wong' }, pull_request: { merged_at: '2026-01-01T00:00:00Z' } };
 }
 const result = items => ({ total_count: items.length, incomplete_results: false, items });
@@ -37,7 +37,7 @@ test('only qualifying external public upstream projects; same names, distinct ba
   const items = Object.keys(projects).map(repo => pr(repo));
   items.push(pr('Klika-Wong/mine'), pr('two/agent', 2));
   const files = await render(input, items, projects);
-  assert.equal(files.size, 4);
+  assert.equal(files.size, 5);
   assert.match(files.get('assets/contributors/summary.svg'), /2 projects · 60k combined project stars · 3 merged PRs/);
   const md = files.get('README.md');
   assert.ok(md.includes('one/agent/pull/1"') && md.includes('two/agent/pulls?q='));
@@ -72,7 +72,11 @@ test('paginate, aggregate and keep pinned projects independent of stars', async 
   assert.equal(lookup(repo).total_count, 101);
   assert.equal(lookup(repo).stargazers_count, 4861);
   assert.deepEqual(extra, []);
-  assert.match((await generate(input, lookup)).get('assets/contributors/kagent.svg'), />101 PRs</);
+  const files = await generate(input, lookup);
+  assert.match(files.get('assets/contributors/kagent.svg'), />101 PRs</);
+  const page = files.get('CONTRIBUTIONS.md');
+  assert.equal(page.match(/kagent-dev\/kagent\/pull\//g).length, 101);
+  assert.ok(page.includes('kagent-dev/kagent/pull/101)'));
 });
 
 test('split oversized searches by merge date and verify both partitions', async () => {
@@ -117,7 +121,7 @@ test('rank new and pinned projects together by exact stars, keeping each PR link
     const { lookup, extra } = await discover(md, pinned, requestFor(items, projects));
     return (await generate(md, lookup, Date.now(), extra)).get('README.md');
   };
-  const order = md => [...md.matchAll(/<a href="https:\/\/github\.com\/([^/]+\/[^/]+)\//g)].map(m => m[1]);
+  const order = md => [...md.split('summary.svg').pop().matchAll(/<a href="https:\/\/github\.com\/([^/]+\/[^/]+)\//g)].map(m => m[1]);
   const first = await update(input);
   assert.deepEqual(order(first), [orca, cherry, kagent]);
   items.push(pr(newcomer, 83));
@@ -135,4 +139,25 @@ test('rank new and pinned projects together by exact stars, keeping each PR link
   assert.deepEqual(order(tied), [newcomer, orca, cherry, kagent]);
   items.reverse();
   assert.equal(await update(tied), tied);
+});
+
+test('details follow star order, sort by merge time, and exclude ineligible repos', async () => {
+  const info = { 'a/one': { id: 1 }, 'z/two': { id: 2, stargazers_count: 20000 },
+    'b/low': { id: 3, stargazers_count: 12 } };
+  const items = [pr('a/one'), pr('b/low'), pr('z/two', 5)];
+  const first = await render(input, items, info);
+  const page = first.get('CONTRIBUTIONS.md');
+  assert.ok(page.indexOf('z/two/pull/5') < page.indexOf('a/one/pull/1'));
+  assert.ok(!page.includes('b/low'));
+  const newer = pr('z/two', 3);
+  newer.pull_request.merged_at = '2026-02-10T12:34:00Z';
+  newer.title = 'fix | [link](oops) <img> & notes';
+  items.push(newer, pr('new/agent', 99));
+  info['new/agent'] = { id: 4, stargazers_count: 80000 };
+  const next = await render(first.get('README.md'), items, info);
+  const updated = next.get('CONTRIBUTIONS.md');
+  const urls = [...updated.matchAll(/https:\/\/github.com\/([^ )]+\/pull\/\d+)\)/g)].map(m => m[1]);
+  assert.deepEqual(urls, ['new/agent/pull/99', 'z/two/pull/3', 'z/two/pull/5', 'a/one/pull/1']);
+  assert.ok(updated.includes('2026-02-10') && updated.includes('fix &#124; &#91;link&#93;(oops) &#60;img&#62; &#38; notes'));
+  assert.deepEqual(await render(next.get('README.md'), items.reverse(), info), next);
 });

@@ -48,10 +48,13 @@ async function scan(request, groups, from, to, bounded = false) {
       const repo = match[1];
       if (repo.split('/')[0].toLowerCase() === author.toLowerCase()) continue;
       const key = repo.toLowerCase();
-      if (!groups.has(key)) groups.set(key, { repo, first: pr, numbers: new Set() });
-      const { numbers } = groups.get(key);
-      if (numbers.has(pr.number)) throw new Error('Duplicate PR while paging');
-      numbers.add(pr.number);
+      if (!groups.has(key)) groups.set(key, { repo, pulls: new Map() });
+      const { pulls } = groups.get(key);
+      if (pulls.has(pr.number)) throw new Error('Duplicate PR while paging');
+      // Retain the fields needed for the contribution list, not full issue bodies.
+      const { number, title, html_url } = pr;
+      pulls.set(number, { number, title, html_url, user: { login: pr.user.login },
+        pull_request: { merged_at: pr.pull_request.merged_at } });
     }
     if (page * 100 >= count) return count;
   }
@@ -87,8 +90,8 @@ export async function discover(readme, pinned, request = github) {
   }
   const lookup = repo => {
     const group = groups.get(repo.toLowerCase());
-    return { total_count: group?.numbers.size ?? 0, incomplete_results: false,
-      stargazers_count: group?.stars, items: group ? [group.first] : [] };
+    return { total_count: group?.pulls.size ?? 0, incomplete_results: false,
+      stargazers_count: group?.stars, items: group ? [...group.pulls.values()] : [] };
   };
   return { lookup, extra };
 }

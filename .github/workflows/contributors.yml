@@ -36,15 +36,16 @@ jobs:
       - name: Publish badge changes or periodic verification
         run: |
           git add -- README.md assets/contributors/*.svg
+          if test -f CONTRIBUTIONS.md; then git add -- CONTRIBUTIONS.md; fi
           if git diff --cached --quiet; then
             echo "Badges are up to date."
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if git diff --cached --quiet -- assets/contributors; then
+          if git diff --cached --quiet -- assets/contributors CONTRIBUTIONS.md; then
             git commit -m "Record successful contributor badge verification"
           else
-            git commit -m "Refresh contributor badges"
+            git commit -m "Refresh contributor badges and merged PR list"
           fi
           git push origin HEAD:main
