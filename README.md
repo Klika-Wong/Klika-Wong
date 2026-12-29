@@ -18,9 +18,9 @@ One verifiable handoff ledger underneath, one Windows desktop workbench on top �
 <!-- contributors:start -->
 <!-- contributors:verified 2026-12-29T03:44:44.188Z -->
 <p>
-  <a href="https://github.com/CherryHQ/cherry-studio/pulls?q=is%3Apr+is%3Amerged+author%3AKlika-Wong"><img src="https://raw.githubusercontent.com/Klika-Wong/Klika-Wong/main/assets/contributors/cherry-studio.svg?merged=4&amp;v=e909f3e10b" width="252" height="56" alt="Cherry Studio contributor · 4 merged PRs" title="View my merged pull requests in Cherry Studio"></a>
+  <a href="https://github.com/CherryHQ/cherry-studio/pulls?q=is%3Apr+is%3Amerged+author%3AKlika-Wong"><img src="https://raw.githubusercontent.com/Klika-Wong/Klika-Wong/main/assets/contributors/cherry-studio.svg?merged=4&amp;v=64fd33940a" width="270" height="56" alt="Cherry Studio contributor · 4 merged PRs · 54.9k stars" title="View my merged pull requests in Cherry Studio · 54.9k stars"></a>
   &nbsp;
-  <a href="https://github.com/stablyai/orca/pull/78611"><img src="https://raw.githubusercontent.com/Klika-Wong/Klika-Wong/main/assets/contributors/orca.svg?merged=1&amp;v=92368d0590" width="252" height="56" alt="Orca contributor · 1 merged PR" title="Orca #78611"></a>
+  <a href="https://github.com/stablyai/orca/pull/78611"><img src="https://raw.githubusercontent.com/Klika-Wong/Klika-Wong/main/assets/contributors/orca.svg?merged=1&amp;v=52f229c692" width="270" height="56" alt="Orca contributor · 1 merged PR · 220.6k stars" title="Orca #78611 · 220.6k stars"></a>
 </p>
 <!-- contributors:end -->
 
