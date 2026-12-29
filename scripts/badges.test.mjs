@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { generate } from './badges.mjs';
+import { generate, formatStars } from './badges.mjs';
 
 const input = 'intro\n<!-- contributors:start -->\n<!-- contributors:end -->\nfooter';
 function fixture(cherry, orca, kagent) {
   return repo => {
     const n = { 'CherryHQ/cherry-studio': cherry, 'stablyai/orca': orca, 'kagent-dev/kagent': kagent }[repo];
     return {
-      total_count: n, incomplete_results: false,
+      total_count: n, incomplete_results: false, stargazers_count: 54915,
       items: n ? [{
         number: 42, html_url: 'https://github.com/' + repo + '/pull/42',
         user: { login: 'Klika-Wong' }, pull_request: { merged_at: '2026-01-01T00:00:00Z' },
@@ -87,4 +87,40 @@ test('reject partial results, unmerged, wrong author, undercount and damaged REA
       return response;
     }), /Invalid/);
   }
+});
+
+test('compact stars and reject missing or invalid counts', () => {
+  assert.deepEqual([0, 999, 1000, 4861, 54915, 220617, 999949, 999950, 1500000].map(formatStars),
+    ['0', '999', '1k', '4.9k', '54.9k', '220.6k', '999.9k', '1M', '1.5M']);
+  for (const bad of [NaN, undefined, -1, null, '10', 1.5]) assert.throws(() => formatStars(bad));
+});
+
+test('a star-only change refreshes the right badge without moving the PR link', async () => {
+  const base = fixture(4, 1, 0);
+  const lookup = n => repo => repo === 'stablyai/orca' ? { ...base(repo), stargazers_count: n } : base(repo);
+  const first = await generate(input, lookup(220617));
+  const md = first.get('README.md');
+  assert.match(md, /1 merged PR · 220.6k stars/);
+  assert.deepEqual(await generate(md, lookup(220618)), first);
+  const next = await generate(md, lookup(220651));
+  assert.match(next.get('assets/contributors/orca.svg'), />220.7k</);
+  assert.equal(next.get('assets/contributors/cherry-studio.svg'), first.get('assets/contributors/cherry-studio.svg'));
+  assert.ok(next.get('README.md').includes('stablyai/orca/pull/42"'));
+  assert.notEqual(next.get('README.md').match(/orca.svg[^"]+/)[0], md.match(/orca.svg[^"]+/)[0]);
+  await assert.rejects(generate(md, lookup(null)), /Invalid star count/);
+});
+
+test('star-only changes leave the next scheduled logo refresh intact', async () => {
+  const time = Date.UTC(2026, 0, 1);
+  const day = 86400000;
+  const initial = (await generate(input, fixture(4, 0, 0), time)).get('README.md');
+  const changed = repo => ({ ...fixture(4, 0, 0)(repo), stargazers_count: 55500 });
+  const refreshes = [];
+  const record = (repo, path, refresh) => { refreshes.push(refresh); return null; };
+  const next = (await generate(initial, changed, time + 34 * day, [], record)).get('README.md');
+  assert.match(next, /55.5k stars/);
+  assert.match(next, /verified 2026-01-01/);
+  const audit = (await generate(next, changed, time + 35 * day, [], record)).get('README.md');
+  assert.match(audit, /verified 2026-02-05/);
+  assert.deepEqual(refreshes, [false, true]);
 });

@@ -42,8 +42,12 @@ test('only qualifying external public upstream projects; same names, distinct ba
   assert.ok(md.includes('one/agent/pull/1"') && md.includes('two/agent/pulls?q='));
   assert.match(files.get('assets/contributors/repo-101.svg'), />1 PR</);
   assert.match(files.get('assets/contributors/repo-102.svg'), />2 PRs</);
-  projects['one/agent'].stargazers_count = 9999;
+  assert.match(files.get('assets/contributors/repo-102.svg'), />50k</);
   assert.deepEqual(await render(md, items.reverse(), projects), files);
+  projects['one/agent'].stargazers_count = 9100;
+  const dropped = await render(md, items, projects);
+  assert.match(dropped.get('assets/contributors/repo-101.svg'), />9.1k</);
+  assert.equal(dropped.get('assets/contributors/repo-102.svg'), files.get('assets/contributors/repo-102.svg'));
   await assert.rejects(render(md, [], {}), /Missing published/);
 });
 
@@ -62,8 +66,9 @@ test('a past merge qualifies once its project crosses the threshold', async () =
 test('paginate, aggregate and keep pinned projects independent of stars', async () => {
   const repo = 'kagent-dev/kagent';
   const items = Array.from({ length: 101 }, (_, i) => pr(repo, i + 1));
-  const { lookup, extra } = await discover(input, [{ repo }], requestFor(items, {}));
+  const { lookup, extra } = await discover(input, [{ repo }], requestFor(items, { [repo]: { id: 45, stargazers_count: 4861 } }));
   assert.equal(lookup(repo).total_count, 101);
+  assert.equal(lookup(repo).stargazers_count, 4861);
   assert.deepEqual(extra, []);
   assert.match((await generate(input, lookup)).get('assets/contributors/kagent.svg'), />101 PRs</);
 });
@@ -72,6 +77,7 @@ test('split oversized searches by merge date and verify both partitions', async 
   const repo = 'org/tool';
   let parts = 0;
   const { lookup } = await discover(input, [{ repo }], path => {
+    if (path === 'repos/' + repo) return { full_name: repo, id: 1, stargazers_count: 30000 };
     const params = new URLSearchParams(path.split('?')[1]);
     if (!params.get('q').includes('merged:')) return { ...result([]), total_count: 1001 };
     if (params.get('page') === '1') parts++;

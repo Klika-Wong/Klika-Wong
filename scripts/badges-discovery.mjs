@@ -71,11 +71,14 @@ export async function discover(readme, pinned, request = github) {
   const custom = new Set(pinned.map(p => p.repo.toLowerCase()));
   const extra = [];
   for (const key of [...groups.keys()].sort()) {
-    if (custom.has(key)) continue;
     const { repo } = groups.get(key);
     const info = await request(`repos/${repo}`);
     if (info.full_name !== repo || !Number.isSafeInteger(info.id) || info.id <= 0 ||
-        !Number.isSafeInteger(info.stargazers_count)) throw new Error('Invalid repository metadata');
+        !Number.isSafeInteger(info.stargazers_count) || info.stargazers_count < 0) {
+      throw new Error('Invalid repository metadata');
+    }
+    groups.get(key).stars = info.stargazers_count;
+    if (custom.has(key)) continue;
     const shown = readme.includes(`/contributors/repo-${info.id}.svg?merged=`);
     const license = info.license?.spdx_id;
     if (info.private !== false || info.visibility !== 'public' || info.fork !== false ||
@@ -85,7 +88,7 @@ export async function discover(readme, pinned, request = github) {
   const lookup = repo => {
     const group = groups.get(repo.toLowerCase());
     return { total_count: group?.numbers.size ?? 0, incomplete_results: false,
-      items: group ? [group.first] : [] };
+      stargazers_count: group?.stars, items: group ? [group.first] : [] };
   };
   return { lookup, extra };
 }
