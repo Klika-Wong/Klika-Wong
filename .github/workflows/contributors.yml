@@ -24,9 +24,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
-      - name: Test badge rendering
-        run: node --test scripts/badges.test.mjs
-      - name: Read merged pull requests and generate badges
+      - name: Test discovery and badge rendering
+        run: node --test scripts/badges*.test.mjs
+      - name: Discover public contributions and generate badges
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/badges.mjs

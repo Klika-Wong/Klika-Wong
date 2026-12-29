@@ -1,6 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
+import { discover } from './badges-discovery.mjs';
+
 const author = 'Klika-Wong';
 const start = '<!-- contributors:start -->';
 const end = '<!-- contributors:end -->';
@@ -36,10 +38,13 @@ const projects = [
   },
 ];
 
-function badge({ name, accent, icon }, count, unit) {
+function badge({ name, accent, icon, file, repo }, count, unit) {
+  const label = file ? repo : name;
+  const display = file && name.length > 16 ? name.slice(0, 15) + '…' : name;
+  const fit = file && display.length >= 10 ? ' textLength="110" lengthAdjust="spacingAndGlyphs"' : '';
   const size = Math.min(12, 70 / (String(count).length + 4));
   return `<svg xmlns="http://www.w3.org/2000/svg" width="252" height="56" viewBox="0 0 252 56" role="img" aria-labelledby="title">
-  <title id="title">${name} contributor · ${count} ${unit} merged</title>
+  <title id="title">${label} contributor · ${count} ${unit} merged</title>
   <defs>
     <clipPath id="emblem"><circle cx="28" cy="28" r="25"/></clipPath>
   </defs>
@@ -48,7 +53,7 @@ function badge({ name, accent, icon }, count, unit) {
 ${icon}
   </g>
   <g font-family="Segoe UI, Arial, Helvetica, sans-serif">
-    <text x="57" y="25" fill="#f8fafc" font-size="16" font-weight="700">${name}</text>
+    <text x="57" y="25" fill="#f8fafc" font-size="16" font-weight="700"${fit}>${display}</text>
     <text x="57.5" y="42" fill="${accent}" font-size="10" font-weight="600" letter-spacing="1.25">CONTRIBUTOR</text>
     <path d="M178.5 12V44" stroke="#3a4351"/>
     <g transform="translate(190 20)" fill="none" stroke="#c3a7ff" stroke-width="1.6" stroke-linejoin="round">
@@ -63,31 +68,23 @@ ${icon}
 
 const filter = `is:pr is:merged author:${author}`;
 
-async function search(repo) {
-  const params = new URLSearchParams({ q: `repo:${repo} ${filter}`, per_page: 1 });
-  const headers = { Accept: 'application/vnd.github+json' };
-  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const response = await fetch(`https://api.github.com/search/issues?${params}`, {
-    headers, signal: AbortSignal.timeout(20000),
-  });
-  if (!response.ok) throw new Error(`${repo} search returned HTTP ${response.status}`);
-  return response.json();
-}
-
 // GitHub pauses scheduled runs after 60 days of repository inactivity.
 // Record successful checks on badge changes or every 35 days, leaving 25 days for retries.
 const auditInterval = 35 * 24 * 60 * 60 * 1000;
 
-export async function generate(readme, lookup = search, now = Date.now()) {
+export async function generate(readme, lookup, now = Date.now(), extra = []) {
   const before = readme.split(start);
   const after = readme.split(end);
   if (before.length !== 2 || after.length !== 2 || !before[1].includes(end)) {
     throw new Error('Missing, duplicated or reversed contributor markers');
   }
+  const current = before[1].split(end)[0].trim();
+  if (!lookup) ({ lookup, extra } = await discover(current, projects));
   const links = [];
   const files = new Map();
-  for (const project of projects) {
-    const { repo, name } = project;
+  for (const project of [...projects, ...extra]) {
+    const { repo, name, file } = project;
+    const label = file ? repo : name;
     const { total_count: count, incomplete_results, items } = await lookup(repo);
     const pr = items?.[0];
     const base = `https://github.com/${repo}`;
@@ -98,20 +95,23 @@ export async function generate(readme, lookup = search, now = Date.now()) {
       throw new Error(`Invalid or partial results for ${repo}`);
     }
     // Search indexing can temporarily undercount. Keep the last confirmed result.
-    const old = before[1].split(`alt="${name} contributor · `)[1];
+    const old = current.split(`alt="${label} contributor · `)[1];
     if (old && count < Number.parseInt(old, 10)) throw new Error(`Count dropped for ${repo}`);
     if (!count) continue;
 
     const unit = count === 1 ? 'PR' : 'PRs';
     const href = count === 1 ? pr.html_url : `${base}/pulls?${new URLSearchParams({ q: filter })}`;
-    const path = `assets/contributors/${repo.split('/')[1]}.svg`;
+    const path = `assets/contributors/${file ?? repo.split('/')[1]}.svg`;
     const src = `https://raw.githubusercontent.com/${author}/${author}/main/${path}?merged=${count}`;
-    const title = count === 1 ? `${name} #${pr.number}` : `View my merged pull requests in ${name}`;
-    links.push(`  <a href="${href}"><img src="${src}" width="252" height="56" alt="${name} contributor · ${count} merged ${unit}" title="${title}"></a>`);
+    const title = count === 1 ? `${label} #${pr.number}` : `View my merged pull requests in ${label}`;
+    links.push(`  <a href="${href}"><img src="${src}" width="252" height="56" alt="${label} contributor · ${count} merged ${unit}" title="${title}"></a>`);
     files.set(path, badge(project, count, unit));
   }
   const block = `<p>\n${links.join('\n  &nbsp;\n')}\n</p>`;
-  const current = before[1].split(end)[0].trim();
+  // Never silently lose a published badge on a missing or stale search result.
+  for (const [, id] of current.matchAll(/\/contributors\/(repo-\d+)\.svg\?merged=/g)) {
+    if (!files.has(`assets/contributors/${id}.svg`)) throw new Error(`Missing published badge ${id}`);
+  }
   const previous = current.match(/^<!-- contributors:verified ([\dT:.Z-]+) -->\n/);
   const last = Date.parse(previous?.[1]);
   const unchanged = previous && current.slice(previous[0].length) === block;
