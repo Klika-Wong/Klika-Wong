@@ -16,6 +16,7 @@ One verifiable handoff ledger underneath, one Windows desktop workbench on top â
 </p>
 
 <!-- contributors:start -->
+<!-- contributors:verified 2026-12-29T03:27:35.676Z -->
 <p>
   <a href="https://github.com/CherryHQ/cherry-studio/pulls?q=is%3Apr+is%3Amerged+author%3AKlika-Wong"><img src="https://raw.githubusercontent.com/Klika-Wong/Klika-Wong/main/assets/contributors/cherry-studio.svg?merged=4" width="252" height="56" alt="Cherry Studio contributor Â· 4 merged PRs" title="View my merged pull requests in Cherry Studio"></a>
   &nbsp;
