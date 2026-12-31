@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="552" height="80" viewBox="0 0 552 80" role="img" aria-labelledby="title" font-family="Segoe UI, Arial, Helvetica, sans-serif">
-  <title id="title">Open source contributions · 2 projects · 283.1k combined project stars · 5 merged PRs</title>
+  <title id="title">Open source contributions · 2 projects · 283.3k combined project stars · 5 merged PRs</title>
   <rect x=".5" y=".5" width="551" height="79" rx="8" fill="#141c28" stroke="#364255"/>
   <path d="M176.5 18v44M370.5 18v44" stroke="#364255"/>
   <g transform="translate(24 0)">
@@ -11,7 +11,7 @@
   <g transform="translate(200 0)">
     <circle cx="21" cy="40" r="21" fill="#403522"/>
     <g transform="translate(9 28)" color="#ffcf58" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m12 2 3.15 6.46 7.12 1.02-5.16 5 1.23 7.08L12 18.2l-6.34 3.36 1.23-7.08-5.16-5 7.12-1.02Z" fill="currentColor" stroke-width="1"/></g>
-    <text x="54" y="39" font-size="26" font-weight="700" fill="#f8fafc">283.1k</text>
+    <text x="54" y="39" font-size="26" font-weight="700" fill="#f8fafc">283.3k</text>
     <text x="54" y="59" font-size="13" font-weight="600" fill="#bdcbdc">Project stars</text>
   </g>
   <g transform="translate(394 0)">
