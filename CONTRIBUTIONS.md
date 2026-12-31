@@ -6,7 +6,7 @@
 
 ## <img src="assets/contributors/orca-logo.svg" width="38" height="38" alt="" valign="middle"> [Orca](https://github.com/stablyai/orca)
 
-**225.9k stars** · **1 merged PR**
+**227.3k stars** · **1 merged PR**
 
 | PR&nbsp;·&nbsp;UTC | 解决的问题与效果 |
 | :--- | :--- |
