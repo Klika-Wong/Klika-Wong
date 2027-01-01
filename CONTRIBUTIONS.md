@@ -6,7 +6,7 @@
 
 ## <img src="assets/contributors/orca-logo.svg" width="38" height="38" alt="" valign="middle"> [Orca](https://github.com/stablyai/orca)
 
-**229.5k stars** · **1 merged PR**
+**229.8k stars** · **1 merged PR**
 
 | PR&nbsp;·&nbsp;UTC | 解决的问题与效果 |
 | :--- | :--- |
@@ -14,7 +14,7 @@
 
 ## <img src="assets/contributors/cherry-studio-logo.svg" width="38" height="38" alt="" valign="middle"> [Cherry Studio](https://github.com/CherryHQ/cherry-studio)
 
-**55k stars** · **4 merged PRs**
+**55.1k stars** · **4 merged PRs**
 
 | PR&nbsp;·&nbsp;UTC | 解决的问题与效果 |
 | :--- | :--- |
